@@ -1,0 +1,63 @@
+# Cloud of Goods - Quick Commands
+
+## Prerequisites
+- Node.js 18+ and npm
+- Go 1.21+
+- Git
+
+## Setup (First Time)
+
+# 1. Clone repository
+git clone <your-gitlab-repo-url>
+cd <repo-name>
+
+# 2. Remove unnecessary files (if they exist)
+rm -rf frontend/node_modules frontend/.next backend/server
+
+# 3. Make scripts executable (Linux/Mac)
+chmod +x ./setup.sh ./start.sh
+
+# 4. Install dependencies
+./setup.sh
+
+## Start Application
+
+### Option 1: Monolithic Mode (Recommended for development)
+./start.sh
+
+### Option 2: Microservices Mode (3 separate terminals required)
+
+# Terminal 1 - Auth Service (Port 8081)
+cd auth-service
+go run cmd/auth-service/main.go
+
+# Terminal 2 - Backend Service (Port 8080)
+cd backend
+AUTH_SERVICE_URL=http://localhost:8081 go run cmd/server/main_microservices.go
+
+# Terminal 3 - Frontend (Port 3000)
+cd frontend
+npm run dev
+
+## Credentials (DUMMY)
+# Customer: customer@example.test / changeMe!123
+# Partner: partner@example.test / changeMe!123
+# Admin: admin@example.test / changeMe!123
+
+## URLs
+# Frontend: http://localhost:3000
+# Backend API: http://localhost:8080/api/v1
+# Auth Service: http://localhost:8081
+
+## Email Functionality
+# Email notifications are in MOCK MODE by default
+# To enable real emails: Configure SMTP credentials in email service
+# Mock emails are logged to console
+
+## Windows Setup
+cd frontend && npm install
+cd ../backend && go mod tidy
+cd ../auth-service && go mod tidy
+
+# Then start services in separate terminals
+
