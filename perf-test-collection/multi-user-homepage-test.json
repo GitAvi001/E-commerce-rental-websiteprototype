@@ -1,0 +1,192 @@
+{
+  "info": {
+    "name": "Multi-User Homepage Performance Test",
+    "description": "Tests homepage with 10 distinct users - each iteration uses a different user from CSV",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// This runs BEFORE each request in the collection",
+          "// Get credentials from iteration data (CSV file)",
+          "const email = pm.iterationData.get('email') || pm.environment.get('username');",
+          "const password = pm.iterationData.get('password') || pm.environment.get('password');",
+          "",
+          "console.log('🔐 Authenticating user:', email);",
+          "",
+          "// Make a login request to get a fresh token for this iteration",
+          "pm.sendRequest({",
+          "    url: pm.environment.get('baseUrl') + '/api/v1/auth/login',",
+          "    method: 'POST',",
+          "    header: {",
+          "        'Content-Type': 'application/json'",
+          "    },",
+          "    body: {",
+          "        mode: 'raw',",
+          "        raw: JSON.stringify({",
+          "            email: email,",
+          "            password: password",
+          "        })",
+          "    }",
+          "}, function (err, response) {",
+          "    if (err) {",
+          "        console.error('❌ Auth error:', err);",
+          "        return;",
+          "    }",
+          "    ",
+          "    if (response.code === 200) {",
+          "        const jsonData = response.json();",
+          "        const token = jsonData.token;",
+          "        ",
+          "        // Set token for this iteration",
+          "        pm.environment.set('authToken', token);",
+          "        console.log('✅ Token obtained for:', email);",
+          "    } else {",
+          "        console.error('❌ Auth failed:', response.code, response.status);",
+          "    }",
+          "});"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "Get All Items - Homepage",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const user = pm.iterationData.get('email') || 'default';",
+              "",
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Response time is acceptable', function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(500);",
+              "});",
+              "",
+              "pm.test('Response has items array', function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.be.an('array');",
+              "    pm.expect(jsonData.length).to.be.greaterThan(0);",
+              "});",
+              "",
+              "pm.test('Each item has required fields', function () {",
+              "    var jsonData = pm.response.json();",
+              "    if (jsonData && jsonData.length > 0) {",
+              "        var item = jsonData[0];",
+              "        pm.expect(item).to.have.property('id');",
+              "        pm.expect(item).to.have.property('name');",
+              "        pm.expect(item).to.have.property('category');",
+              "        pm.expect(item).to.have.property('price');",
+              "    }",
+              "});",
+              "",
+              "// Log for verification",
+              "console.log('📊 User:', user, '| Response time:', pm.response.responseTime + 'ms', '| Items count:', pm.response.json().length);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{authToken}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/items",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "items"]
+        }
+      }
+    },
+    {
+      "name": "Search Items",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Response time is acceptable', function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(600);",
+              "});",
+              "",
+              "pm.test('Search returns results', function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.be.an('array');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{authToken}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/items/search?q=scooter",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "items", "search"],
+          "query": [
+            {"key": "q", "value": "scooter"}
+          ]
+        }
+      }
+    },
+    {
+      "name": "Get Items by Category",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Response time is acceptable', function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(500);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{authToken}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/items/category/scooters",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "items", "category", "scooters"]
+        }
+      }
+    }
+  ]
+}

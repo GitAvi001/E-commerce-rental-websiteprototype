@@ -1,0 +1,30 @@
+{
+  "name": "Performance Test Environment",
+  "values": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "enabled": true
+    },
+    {
+      "key": "authToken",
+      "value": "",
+      "enabled": true
+    },
+    {
+      "key": "username",
+      "value": "avindutest001@gmail.com",
+      "enabled": true
+    },
+    {
+      "key": "password",
+      "value": "avindu123",
+      "enabled": true
+    },
+    {
+      "key": "expectedItemId",
+      "value": "1001",
+      "enabled": true
+    }
+  ]
+}

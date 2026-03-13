@@ -3,7 +3,7 @@
 import { useEffect, useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
-import { useCart } from '@/context/CartContext';
+import { useCart } from context/CartContext';
 import { productService } from '@/services/api';
 import { Item } from '@/types';
 import Header from '@/components/Header';

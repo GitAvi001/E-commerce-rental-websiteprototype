@@ -1,0 +1,149 @@
+{
+  "info": {
+    "name": "Multi-User Product Details Test",
+    "description": "Tests product details page with 10 distinct users - each iteration uses a different user from CSV",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// This runs BEFORE each request in the collection",
+          "// Get credentials from iteration data (CSV file)",
+          "const email = pm.iterationData.get('email') || pm.environment.get('username');",
+          "const password = pm.iterationData.get('password') || pm.environment.get('password');",
+          "",
+          "console.log('🔐 Authenticating user:', email);",
+          "",
+          "// Make a login request to get a fresh token for this iteration",
+          "pm.sendRequest({",
+          "    url: pm.environment.get('baseUrl') + '/api/v1/auth/login',",
+          "    method: 'POST',",
+          "    header: {",
+          "        'Content-Type': 'application/json'",
+          "    },",
+          "    body: {",
+          "        mode: 'raw',",
+          "        raw: JSON.stringify({",
+          "            email: email,",
+          "            password: password",
+          "        })",
+          "    }",
+          "}, function (err, response) {",
+          "    if (err) {",
+          "        console.error('❌ Auth error:', err);",
+          "        return;",
+          "    }",
+          "    ",
+          "    if (response.code === 200) {",
+          "        const jsonData = response.json();",
+          "        const token = jsonData.token;",
+          "        ",
+          "        // Set token for this iteration",
+          "        pm.environment.set('authToken', token);",
+          "        console.log('✅ Token obtained for:', email);",
+          "    } else {",
+          "        console.error('❌ Auth failed:', response.code, response.status);",
+          "    }",
+          "});"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "Get Product Details - ID 1001",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const user = pm.iterationData.get('email') || 'default';",
+              "const expectedId = pm.environment.get('expectedItemId') || '1001';",
+              "",
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Response time is acceptable', function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(300);",
+              "});",
+              "",
+              "pm.test('Response returned expected item id', function () {",
+              "    var body = pm.response.json();",
+              "    pm.expect(body).to.have.property('id');",
+              "    pm.expect(body.id.toString()).to.eql(expectedId.toString());",
+              "});",
+              "",
+              "pm.test('Response has complete item data', function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property('name');",
+              "    pm.expect(jsonData).to.have.property('category');",
+              "    pm.expect(jsonData).to.have.property('price');",
+              "    pm.expect(jsonData).to.have.property('description');",
+              "});",
+              "",
+              "// Log for verification",
+              "const returnedId = pm.response.json().id || 'MISSING';",
+              "console.log('📊 User:', user, '| Item ID:', returnedId, '| Response time:', pm.response.responseTime + 'ms');",
+              "pm.environment.set('lastReturnedId', returnedId);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{authToken}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/items/1001",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "items", "1001"]
+        }
+      }
+    },
+    {
+      "name": "Get Product Details - ID 1002",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Response time is acceptable', function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(300);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{authToken}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/items/1002",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "items", "1002"]
+        }
+      }
+    }
+  ]
+}

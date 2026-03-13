@@ -1,0 +1,154 @@
+{
+  "info": {
+    "name": "1. Product Listing Performance Test",
+    "description": "Tests the main homepage items listing API - most frequently accessed endpoint",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{authToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Get All Items - Homepage",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Response time is less than 500ms', function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(500);",
+              "});",
+              "",
+              "pm.test('Response has items array', function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.be.an('array');",
+              "    pm.expect(jsonData.length).to.be.greaterThan(0);",
+              "});",
+              "",
+              "pm.test('Each item has required fields', function () {",
+              "    var jsonData = pm.response.json();",
+              "    if (jsonData && jsonData.length > 0) {",
+              "        var item = jsonData[0];",
+              "        pm.expect(item).to.have.property('id');",
+              "        pm.expect(item).to.have.property('name');",
+              "        pm.expect(item).to.have.property('category');",
+              "        pm.expect(item).to.have.property('price');",
+              "    }",
+              "});",
+              "",
+              "// Performance metrics",
+              "pm.test('Response size is reasonable', function () {",
+              "    pm.expect(pm.response.responseSize).to.be.below(100000); // Less than 100KB",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{authToken}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/items",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "items"]
+        }
+      }
+    },
+    {
+      "name": "Search Items",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Response time is less than 600ms', function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(600);",
+              "});",
+              "",
+              "pm.test('Search returns results', function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.be.an('array');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{authToken}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/items/search?q=scooter",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "items", "search"],
+          "query": [
+            {"key": "q", "value": "scooter"}
+          ]
+        }
+      }
+    },
+    {
+      "name": "Get Items by Category",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Response time is less than 500ms', function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(500);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{authToken}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/items/category/scooters",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "items", "category", "scooters"]
+        }
+      }
+    }
+  ]
+}

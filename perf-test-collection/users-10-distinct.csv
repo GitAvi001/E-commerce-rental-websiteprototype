@@ -1,0 +1,11 @@
+email,password,role,userId
+avindutest001@gmail.com,avindu123,customer,customer-001
+avindu0045@gmail.com,avindu123,partner,partner-001
+avindusridharmawardhana@gmail.com,avindu123,admin,admin-001
+customer001@example.com,avindu123,customer,customer-101
+customer002@example.com,avindu123,customer,customer-102
+customer003@example.com,avindu123,customer,customer-103
+customer004@example.com,avindu123,customer,customer-104
+customer005@example.com,avindu123,customer,customer-105
+customer006@example.com,avindu123,customer,customer-106
+customer007@example.com,avindu123,customer,customer-107
